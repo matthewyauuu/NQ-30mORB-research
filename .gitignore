@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Market data: licensed, never upload
+* .csv
+* .parquet
+data/
+
+# PyCharm settings
+.idea/
