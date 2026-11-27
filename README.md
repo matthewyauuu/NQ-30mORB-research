@@ -9,23 +9,26 @@ Each row links to the hypothesis file (written before testing) and, once run, to
 
 | ID | Hypothesis | Pre-registered | Development (2016-11 – 2023-11) | Holdout (2023-11 – 2026-11) |
 |----|-----------|----------------|------------------|--------------|
-| H1 | A 30-minute opening range breakout (1R stop, exit at close) has a positive gross edge on NQ | [hypotheses/H1_baseline_orb.md](hypotheses/H1_baseline_orb.md) | Pending | Not run |
+| H1 | A 30-minute opening range breakout (1R stop, exit at close) has a positive gross edge on NQ | [hypotheses/H1_baseline_orb.md](hypotheses/H1_baseline_orb.md) | [Not falsified, not significant](results/H1_baseline_orb.md): +15.1 ticks/trade, t = 1.75, MDE 24.3 ticks; 57% of profit from 2022 | Deferred until H2 is tested (Amendment 1) |
+| H2 | The 09:30 opening range beats ranges anchored at random times of day (random-anchor control) | Not yet | — | — |
 
 Each row links to the hypothesis file (written before testing) and, once run, to the results file (written after).
-The holdout is run only for hypotheses that survive the development test; "Not run" there means it has not been looked at.
+The holdout is run only for hypotheses that survive the development test, and is looked at once for all of them together.
 
 
 # Method
 
-**Pre-registration**
+### Pre-registration
 
 For every hypothesis:
 
-1. The rule, data, statistics and the falsification condition are written in hypotheses/ and commited before any code is run on the data.
-2. The experiment is run once, as written.
-3. The output, the verdict and the limitations go in results/
+1. The rule, the data, the statistics and the **falsification condition** are written in `hypotheses/` and committed **before** any code is run on the data.
+2. The experiment is run once, as written, on the **development** period (27 Nov 2016 – 26 Nov 2023).
+3. If the hypothesis is falsified there, it stops. The holdout is not used.
+4. If it survives, it is run once more, unchanged, on the **holdout** period (27 Nov 2023 – 24 Nov 2026) to confirm it. This run may be deferred so that the holdout is opened only once, for all hypotheses that survive development.
+5. The output, the verdict and the limitations go in `results/`.
 
-Hypothesis files are never edited after testing. Git commit timestamps show that each rule was fixed before its result was seen.
+Hypothesis files are never edited after testing. Any change is added as a dated **Amendment** with the reason. Git commit timestamps show that each rule was fixed before its result was seen.
 
 **Statistics reported for every test**
 - Mean, median and standard deviation of profit per trade, in NQ ticks and in R (multiples of initial risk)
@@ -40,7 +43,8 @@ Not included in this repository. The market data is licensed from a commercial v
 
 - Instrument: NQ (E-mini Nasdaq-100 futures), continuous contract
 - Bar size: 1 minute, OHLCV plus number of trades
-- Period: 26 November 2025 to 23 November 2025
+- Period: 27 November 2016 to 24 November 2026 (about 10 years)
+- Development/Holdout: Development 27 Nov 2016 – 26 Nov 2023; Holdout 27 Nov 2023 – 24 Nov 2026 (used to confirm results)
 - Timestamps: UTC in the file; converted to New York time (handles daylight saving)
 - Session used: Regular hours, 09:30-15:59 New York time
 

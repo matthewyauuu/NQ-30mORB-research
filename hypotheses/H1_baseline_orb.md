@@ -63,3 +63,20 @@ Reading the result:
 
 # Disclosure
 - No results from this rule had been seen on this data before this file was committed.
+
+---
+
+## Amendments
+
+### Amendment 1 (2026-11-27, after the development run, before any holdout data was seen)
+
+The development period gave a mean of +15.12 ticks, t = 1.75, standard deviation 360.72 ticks per trade. With about 740 holdout trades, the standard error is about 13 ticks, so the pre-registered confirmation rule (holdout mean >= 2 ticks) would be passed by a zero-edge strategy really easily.
+
+The official verdict rule is unchanged. In addition, the holdout result will be reported with:
+- the holdout t-statistic and minimum detectable effect;
+- the chance that a zero-edge strategy would pass the 2-tick rule
+- the full 10-year result 9development + holdout) as one sample, with its t-statistic
+
+A holdout pass (holdout mean >= 2) with t < 2 will be described as "consistent with an edge, not confirmed", since it passed the verdict, but we can't rule out luck from the rule. It can be seen as result doesn't contradict with an edge, but it doesn't prove one.
+
+The holdout run is deferred until H2 has been tested on the development period, so that the holdout is looked at once, for all hypotheses that survive development.
