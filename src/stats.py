@@ -1,0 +1,136 @@
+"""
+src/stats.py
+
+Every function takes x = a pandas Series with ONE NUMBER PER TRADE
+(i.e. each trade's profit in ticks), except max_drawdown, which takes an equity curve (running total)
+
+Use:
+    from src.stats import t_stat, profit_factor, summarise_trades
+"""
+
+import math
+from statistics import NormalDist
+import pandas as pd
+
+
+def win_rate(x):
+    """Portion of trades that made money"""
+    # (x>0) returns a boolean True or False, .mean() returns the portion of True (1)
+    return (x > 0).mean()
+
+
+def t_stat(x):
+    """
+    t-statistic of the mean: how many standard errors the average is away from zero.
+    |t| < 2: can't tell it apart from luck.  |t| >= 3: stronger evidence.
+    """
+    n = len(x)
+    if n < 2 or x.std() == 0:
+        return float("nan")
+    return x.mean() / (x.std() / math.sqrt(n))
+
+
+def profit_factor(x):
+    """Total won / total lost. Above 1 = profitable; 1 = break even"""
+    gains = x[x > 0].sum()
+    loses = -x[x < 0].sum()
+    return gains/loses if loses > 0 else float("inf")
+
+
+def max_drawdown(equity):
+    """
+    Worst drop from a peak. Equity = running total of profits (i.e. trades.cumsum())
+    Returns a negative number (or 0 if curve never fell)
+
+    .clip(lower=0) makes sure an early loss counts as a drawdown
+    """
+    peak = equity.cummax().clip(lower=0)
+    return (equity - peak).min()
+
+
+def min_detectable_effect(x, power=0.80, alpha=0.05):
+    """
+    Smallest true average edge this many trades could reliably detect.
+
+    power=0.80: want to catch a real edge 80% of the time
+    alpha=0.05:
+
+    Alpha: produces a threshold value where 1-(alpha/2) of points on a bell curve produced
+    by average profit per trade on a zero-edge strategy lies below it. If the strategy being tested
+    produces an average above this threshold, it has an edge.
+
+    Power: chance of catching a real edge, gives the MDE
+
+    MDE: edge sizes that gets caught power percentage of the time
+    """
+    n = len(x)
+    if n < 2:
+        return float("nan")
+    z_alpha = NormalDist().inv_cdf(1 - alpha / 2)
+    z_power = NormalDist().inv_cdf(power)
+    return (z_alpha + z_power) * x.std() / math.sqrt(n)
+
+
+def summarise_trades(x):
+    """All the main statistics for one column of trade results, as a dictionary"""
+    return {
+        "trades": len(x),
+        "win_rate": win_rate(x),
+        "mean": x.mean(),
+        "median": x.median(),
+        "std": x.std(),
+        "t_stat": t_stat(x),
+        "profit_factor": profit_factor(x),
+        "max_drawdown": max_drawdown(x),
+        "min_detectable_effect": min_detectable_effect(x),
+    }
+
+
+# Self-test
+if __name__ == "__main__":
+    def check(name, got, expected, tol=0.01):
+        """Compare a result with the hand-worked answer (within a small tolerance)."""
+        ok = abs(got - expected) <= tol
+        print(f"{'OK  ' if ok else 'FAIL'} {name:<55} got {got:.4f}   expected {expected}")
+        return ok
+
+    results = []
+
+    # Five trades: won 100 + 20 = 120, lost 40 + 40 + 40 = 120
+    trades = pd.Series([100, -40, -40, 20, -40])
+    results.append(check("win rate: 2 winners out of 5", win_rate(trades), 0.4))
+    results.append(check("profit factor: won 120 / lost 120", profit_factor(trades), 1.0))
+    results.append(check("t-stat: the mean is 0, so t = 0", t_stat(trades), 0.0))
+
+    # Running total 100, 60, 20, 40, 0 -> peak 100, lowest after it 0 -> drawdown -100
+    results.append(check("max drawdown: peak 100 then down to 0",
+                         max_drawdown(trades.cumsum()), -100))
+
+    # First trade loses: running total -50, -20, -30. The account started at 0,
+    # so the worst drop is 0 -> -50
+    results.append(check("max drawdown: first trade loses 50",
+                         max_drawdown(pd.Series([-50, 30, -10]).cumsum()), -50))
+
+    # Never falls: running total 10, 30, 60 -> drawdown 0
+    results.append(check("max drawdown: never falls", max_drawdown(pd.Series([10, 20, 30]).cumsum()), 0))
+
+    # t-stat by hand: [2, 4, 6] -> mean 4, std 2, n 3 -> t = 4 / (2 / sqrt(3)) = 3.4641
+    results.append(check("t-stat: [2, 4, 6] -> 4 / (2 / sqrt 3)", t_stat(pd.Series([2, 4, 6])), 3.4641))
+
+    # Profit factor with no losing trades -> infinity
+    pf = profit_factor(pd.Series([5, 10]))
+    ok = pf == float("inf")
+    print(f"{'OK  ' if ok else 'FAIL'} {'profit factor: no losers -> infinity':<55} got {pf}   expected inf")
+    results.append(ok)
+
+    # MDE: 250 trades alternating +150 / -150 -> std about 150.3,
+    # standard error 150.3 / sqrt(250) = 9.51, times 2.80 -> about 26.6
+    noisy = pd.Series([150.0, -150.0] * 125)
+    results.append(check("MDE: 250 trades, std 150 -> 2.8 x 9.51", min_detectable_effect(noisy), 26.6, tol=0.1))
+
+    # MDE with 4x the trades should be half as big (square root rule)
+    noisy4 = pd.Series([150.0, -150.0] * 500)
+    results.append(check("MDE: 4x the trades -> half the MDE",
+                         min_detectable_effect(noisy4) / min_detectable_effect(noisy), 0.5, tol=0.01))
+
+    print(f"\n{sum(results)} of {len(results)} checks passed")
