@@ -23,7 +23,14 @@ TICK_SIZE = 0.25
 POINT_VALUE = 20.0
 
 
-def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0):
+def range_end(or_start, minutes=30):
+    """Time of the last bar of a range that starts at or_start and lasts 'minutes' bars.
+    range_end("09:30")->"09:59"; range_end("11:15")->"11:44"."""
+    start = pd.Timestamp("2000-01-01 " + or_start)
+    return (start + pd.Timedelta(minutes=minutes - 1)).strftime("%H:%M")
+
+
+def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0, exit_time="15:59"):
     """
     Apply the ORB rule to one day.
 
@@ -37,6 +44,9 @@ def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0):
     # opening range
     opening = day.between_time(or_start, or_end)
     after = day[day.index > opening.index[-1]]
+    after = after[after.index.strftime("%H:%M") <= exit_time]
+    if after.empty:
+        return None
 
     or_high = opening["high"].max()
     or_low = opening["low"].min()
@@ -44,12 +54,18 @@ def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0):
     if width <= 0:
         return None
 
+    # Plain arrays: much faster to loop over than .iloc
+    opens = after["open"].to_numpy()
+    highs = after["high"].to_numpy()
+    lows = after["low"].to_numpy()
+    closes = after["close"].to_numpy()
+    times = after.index
+
     # Finding the first entry bar
     entry_i = None
     for i in range(len(after)):
-        bar = after.iloc[i]
-        broke_up = bar["high"] >= or_high
-        broke_down = bar["low"] <= or_low
+        broke_up = highs[i] >= or_high
+        broke_down = lows[i] <= or_low
         if broke_up and broke_down:
             return {"date": day.index[0].date(), "skipped": "broke both sides on one bar"}
         if broke_up or broke_down:
@@ -59,38 +75,37 @@ def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0):
     if entry_i is None:
         return None
 
-    entry_bar = after.iloc[entry_i]
     if direction == 1:
-        entry = max(or_high, entry_bar["open"])
+        entry = max(or_high, opens[entry_i])
     else:
-        entry = min(or_low, entry_bar["open"])
+        entry = min(or_low, opens[entry_i])
     stop = entry - direction * stop_multiple * width
 
     # walk forward bar by bar until stop or end of day
-    exit_price, exit_reason, exit_time = None, None, None
+    exit_price, exit_reason, exit_j = None, None, None
     for j in range(entry_i, len(after)):
-        bar = after.iloc[j]
         if direction == 1:
-            if bar["open"] <= stop:
-                exit_price, exit_reason = bar["open"], "stop (gap)"
-            elif bar["low"] <= stop:
+            if opens[j] <= stop and j > entry_i:
+                exit_price, exit_reason = opens[j], "stop (gap)"
+            elif lows[j] <= stop:
                 exit_price, exit_reason = stop, "stop"
         else:
-            if bar["open"] >= stop:
-                exit_price, exit_reason = bar["open"], "stop (gap)"
-            elif bar["high"] >= stop:
+            if opens[j] >= stop and j > entry_i:
+                exit_price, exit_reason = opens[j], "stop (gap)"
+            elif highs[j] >= stop:
                 exit_price, exit_reason = stop, "stop"
         if exit_price is not None:
-            exit_time = after.index[j]
+            exit_j = j
             break
 
     if exit_price is None:
-        exit_price, exit_reason, exit_time = after["close"].iloc[-1], "close", after.index[-1]
+        exit_price, exit_reason, exit_j = closes[-1], "close", len(after) - 1
 
     points = direction * (exit_price - entry)
     return {
         "date": day.index[0].date(),
         "weekday": day.index[0].day_name(),
+        "or_start": or_start,
         "direction": "long" if direction == 1 else "short",
         "or_high": or_high,
         "or_low": or_low,
@@ -98,7 +113,7 @@ def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0):
         "entry_time": after.index[entry_i].strftime("%H:%M"),
         "entry": entry,
         "stop": stop,
-        "exit_time": exit_time.strftime("%H:%M"),
+        "exit_time": times[exit_j].strftime("%H:%M"),
         "exit": exit_price,
         "exit_reason": exit_reason,
         "gross_pts": points,
@@ -144,64 +159,97 @@ if __name__ == "__main__":
             rows.append((price, price, price, price))
         return pd.DataFrame(rows, index=times, columns=["open", "high", "low", "close"])
 
-    def check(name, day, expected):
-        """Run the rule on one day and compare with the expected answer."""
-        t = trade_one_day(day)
+    def summary(t):
+        """The parts of a trade we check."""
         if t is None or "skipped" in t:
-            got = t
-        else:
-            got = (t["direction"], float(t["entry"]), float(t["stop"]), float(t["exit"]),
-                   t["exit_reason"], round(float(t["gross_R"]), 2))
-        status = "OK  " if got == expected else "FAIL"
-        print(f"{status} {name}")
-        if got != expected:
+            return t
+        return (t["direction"], float(t["entry"]), float(t["stop"]), float(t["exit"]),
+                t["exit_reason"], round(float(t["gross_R"]), 2))
+
+    def check(name, got, expected):
+        ok = got == expected
+        print(f"{'OK  ' if ok else 'FAIL'} {name}")
+        if not ok:
             print(f"       got:      {got}")
             print(f"       expected: {expected}")
-        return got == expected
+        return ok
 
     results = []
 
     # Day 1: rises through 110 at 10:01 and keeps going to 130 -> long from 110, exit 130 at close (+2R)
     results.append(check("Day 1: long, held to close",
-                         make_day("2026-03-02", [108, 112, 120, 130]),
+                         summary(trade_one_day(make_day("2026-03-02", [108, 112, 120, 130]))),
                          ("long", 110, 100, 130, "close", 2.0)))
 
     # Day 2: breaks up to 111, then falls to 95 -> long from 110, stopped at 100 (-1R)
     results.append(check("Day 2: long, stopped out",
-                         make_day("2026-03-03", [111, 105, 95]),
+                         summary(trade_one_day(make_day("2026-03-03", [111, 105, 95]))),
                          ("long", 110, 100, 100, "stop", -1.0)))
 
     # Day 3: falls through 100 and keeps going to 80 -> short from 100, exit 80 at close (+2R)
     results.append(check("Day 3: short, held to close",
-                         make_day("2026-03-04", [102, 99, 90, 80]),
+                         summary(trade_one_day(make_day("2026-03-04", [102, 99, 90, 80]))),
                          ("short", 100, 110, 80, "close", 2.0)))
 
     # Day 4: breaks down to 99, then rallies to 115 -> short from 100, stopped at 110 (-1R)
     results.append(check("Day 4: short, stopped out",
-                         make_day("2026-03-05", [99, 105, 115]),
+                         summary(trade_one_day(make_day("2026-03-05", [99, 105, 115]))),
                          ("short", 100, 110, 110, "stop", -1.0)))
 
-    # Day 5: TOUCH rule. Price reaches exactly 110 (never above it), then falls back to 104.
-    # With the touch rule the buy stop at 110 fills -> long from 110, exit 104 at close (-0.6R).
-    # (With a strict "above 110" rule there would be no trade at all, so this day tells them apart.)
+    # Day 5: TOUCH rule. Price reaches exactly 110 (never above), then falls back to 104.
+    # The buy stop at 110 fills -> long from 110, exit 104 at close (-0.6R).
     results.append(check("Day 5: touch of the range high counts as entry",
-                         make_day("2026-03-06", [110, 104]),
+                         summary(trade_one_day(make_day("2026-03-06", [110, 104]))),
                          ("long", 110, 100, 104, "close", -0.6)))
 
-    # Day 6: GAP entry. Price dips to 103, sits at 108, then the 10:05 bar opens at 115.
-    # Long fills at the open (115), stop = 115 - 10 = 105. The earlier dip to 103 happened
-    # BEFORE the entry, so it must NOT stop the trade. Exit 117 at close (+0.2R).
+    # Day 6: GAP entry. Dip to 103, then the 10:05 bar opens at 115 -> long at 115, stop 105.
+    # The earlier dip happened BEFORE the entry, so it must not stop the trade. Exit 117 (+0.2R).
     day6 = make_day("2026-03-09", [103, 108, 108, 108, 108])
-    day6.iloc[35] = [115, 118, 114, 117]                       # 10:05 bar gaps above the range
-    day6.iloc[36:] = [[117, 117, 117, 117]] * (390 - 36)       # flat at 117 until the close
+    day6.iloc[35] = [115, 118, 114, 117]
+    day6.iloc[36:] = [[117, 117, 117, 117]] * (390 - 36)
     results.append(check("Day 6: gap entry; earlier dip must not stop it",
-                         day6,
+                         summary(trade_one_day(day6)),
                          ("long", 115, 105, 117, "close", 0.2)))
 
-    # Day 7: price never leaves the range -> no trade (None)
-    t7 = trade_one_day(make_day("2026-03-10", [104, 106, 103]))
-    ok7 = t7 is None
-    print(f"{'OK  ' if ok7 else 'FAIL'} Day 7: stays inside the range -> no trade")
-    results.append(ok7)
+    # Day 7: price never leaves the range -> no trade
+    results.append(check("Day 7: stays inside the range -> no trade",
+                         summary(trade_one_day(make_day("2026-03-10", [104, 106, 103]))),
+                         None))
+
+    # Day 8: EXIT TIME. Long from 110, price reaches 130, then from 12:30 it collapses to 90.
+    # With exit_time="12:29" the trade exits at 130 before the collapse (+2R).
+    # With the default exit at 15:59, the 12:30 bar OPENS at 90, already past the stop at 100,
+    # so the pessimistic gap rule exits at that open: 90 (-2R).
+    day8 = make_day("2026-03-11", [112, 120, 130])
+    day8.iloc[180:] = [[90, 90, 90, 90]] * (390 - 180)          # position 180 = 12:30
+    results.append(check("Day 8a: exit_time 12:29 exits before the collapse",
+                         summary(trade_one_day(day8, exit_time="12:29")),
+                         ("long", 110, 100, 130, "close", 2.0)))
+    results.append(check("Day 8b: default exit (15:59) is stopped by the collapse",
+                         summary(trade_one_day(day8)),
+                         ("long", 110, 100, 90, "stop (gap)", -2.0)))
+    t8 = trade_one_day(day8, exit_time="12:29")
+    results.append(check("Day 8c: exit happens at 12:29", t8["exit_time"], "12:29"))
+
+    # Day 9: OTHER ANCHOR. Flat at 150 until 10:59; range 11:00-11:29 has high 160, low 140;
+    # then price rises through 160 to 175. Anchored at 11:00: long from 160, stop 140,
+    # exit 175 at 13:59 -> +15 points = +0.75R. Anchored at 09:30 the range is flat (width 0) -> no trade.
+    times9 = pd.date_range("2026-03-12 09:30", periods=390, freq="1min", tz="America/New_York")
+    rows9 = [(150, 150, 150, 150)] * 90 + [(150, 160, 140, 150)] * 30
+    price = 150
+    for p in [158, 163, 175]:
+        rows9.append((price, max(price, p), min(price, p), p))
+        price = p
+    rows9 += [(175, 175, 175, 175)] * (390 - len(rows9))
+    day9 = pd.DataFrame(rows9, index=times9, columns=["open", "high", "low", "close"])
+    results.append(check("Day 9a: range anchored at 11:00",
+                         summary(trade_one_day(day9, "11:00", range_end("11:00"), exit_time="13:59")),
+                         ("long", 160, 140, 175, "close", 0.75)))
+    results.append(check("Day 9b: same day anchored at 09:30 -> flat range, no trade",
+                         summary(trade_one_day(day9)), None))
+
+    # range_end helper
+    results.append(check("range_end('09:30') = '09:59'", range_end("09:30"), "09:59"))
+    results.append(check("range_end('11:15') = '11:44'", range_end("11:15"), "11:44"))
 
     print(f"\n{sum(results)} of {len(results)} checks passed")
