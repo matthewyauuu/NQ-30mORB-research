@@ -122,7 +122,7 @@ def trade_one_day(day, or_start="09:30", or_end="09:59", stop_multiple=1.0, exit
     }
 
 
-def run_orb(rth, or_start="09:30", or_end="09:59", stop_multiple=1.0):
+def run_orb(rth, or_start="09:30", or_end="09:59", stop_multiple=1.0, exit_time="15:59"):
     """
     Apply the ORB rule to EVERY day in rth
 
@@ -132,7 +132,7 @@ def run_orb(rth, or_start="09:30", or_end="09:59", stop_multiple=1.0):
     """
     # rth.groupby(rth.index.date) returns in the format of group's name (date), group's rows (
     # day's 390 bars)
-    results = [trade_one_day(day, or_start, or_end, stop_multiple) for _, day in
+    results = [trade_one_day(day, or_start, or_end, stop_multiple, exit_time) for _, day in
                rth.groupby(rth.index.date)]
     results = [r for r in results if r is not None]
 
