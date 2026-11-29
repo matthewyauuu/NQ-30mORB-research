@@ -7,13 +7,15 @@ Each row links to the hypothesis file (written before testing) and, once run, to
 
 ## Status
 
-| ID | Hypothesis | Pre-registered | Development (2016-11 – 2023-11) | Holdout (2023-11 – 2026-11) |
-|----|-----------|----------------|------------------|--------------|
-| H1 | A 30-minute opening range breakout (1R stop, exit at close) has a positive gross edge on NQ | [hypotheses/H1_baseline_orb.md](hypotheses/H1_baseline_orb.md) | [Not falsified, not significant](results/H1_baseline_orb.md): +15.1 ticks/trade, t = 1.75, MDE 24.3 ticks; 57% of profit from 2022 | Deferred until H2 is tested (Amendment 1) |
-| H2 | The 09:30 opening range beats ranges anchored at random times of day (random-anchor control) | Not yet | — | — |
+| Hypothesis | Question | Status | Result |
+|---|---|---|---|
+| [H1: baseline ORB](hypotheses/H1_baseline_orb.md) | Does a 30-minute opening range breakout on NQ have a positive gross edge? | Development done; holdout not yet run | Not falsified, not significant (t = 1.75). [Results](results/H1_baseline_orb.md) |
+| [H2: random-anchor control](hypotheses/H2_random_anchor.md) | Is the 09:30 opening range better than the same ORB built at other times of day? | Development done; falsified | 09:30 not better than the other 14 anchors: mean difference −0.0065R/day, t = −0.28, ranks 11 of 15. An advantage above about 0.04R/day is ruled out. [Results](results/H2_random_anchor.md) |
+| H3: volatility (past data only) | To be pre-registered | Not started | |
 
 Each row links to the hypothesis file (written before testing) and, once run, to the results file (written after).
 The holdout is run only for hypotheses that survive the development test, and is looked at once for all of them together.
+The holdout period (from 2023-11-27) has not been used. It will be run once, at the end, for hypotheses that are still alive.
 
 
 # Method

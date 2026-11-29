@@ -1,0 +1,35 @@
+H2 random-anchor control | period: development | days: 1742 | anchors: 15
+Range 30 min, window 150 min, stop 1R, gross of costs
+
+MEAN R BY ANCHOR (descriptive, not the verdict)
+       window_end  trades  skipped  trade_pct_of_days  mean_R_per_day     se  mean_R_per_trade  rank
+anchor                                                                                              
+09:30       12:29    1694        1            97.2445          0.0314 0.0214            0.0323    11
+09:45       12:44    1699        0            97.5316          0.0333 0.0221            0.0341    10
+10:00       12:59    1718        0            98.6223          0.0340 0.0231            0.0345     9
+10:15       13:14    1723        0            98.9093          0.0669 0.0259            0.0676     3
+10:30       13:29    1723        0            98.9093          0.0550 0.0254            0.0556     5
+10:45       13:44    1714        0            98.3927          0.0387 0.0256            0.0393     8
+11:00       13:59    1719        0            98.6797          0.0228 0.0246            0.0231    13
+11:15       14:14    1727        0            99.1389          0.0629 0.0290            0.0634     4
+11:30       14:29    1725        1            99.0241          0.0788 0.0308            0.0796     1
+11:45       14:44    1726        0            99.0815          0.0688 0.0318            0.0695     2
+12:00       14:59    1727        0            99.1389         -0.0032 0.0290           -0.0032    14
+12:15       15:14    1733        1            99.4834         -0.0374 0.0307           -0.0376    15
+12:30       15:29    1735        1            99.5982          0.0264 0.0330            0.0265    12
+12:45       15:44    1736        1            99.6556          0.0407 0.0320            0.0408     7
+13:00       15:59    1738        1            99.7704          0.0425 0.0341            0.0426     6
+
+The 09:30 anchor ranks 11 of 15 by mean R per day. (If 09:30 anchor has no special effect, it would rank first about once in 15 times).
+
+PRIMARY TEST: paired daily difference D = R[09:30] - mean R[other 14 anchors]
+   mean D          : -0.0065 R per day
+   standard error  : 0.0235
+   t-statistic     : -0.28 (threshold 2.0)
+   MDE (80% power) : 0.0658 R per day
+
+VERDICT: FALSIFIED: the 09:30 anchor is no better than the other anchors (mean D is 0R or below).
+ Note: mean D is below the MDE (0.0658), so this test is underpowered. It cannot separate 'no effect' from 'small effect'.
+
+Reading rule: SUPPORTED means looks good in this sample, never confirmed.
+Falsified or inconclusive leads to H3 (volatility measured only from past data.)
