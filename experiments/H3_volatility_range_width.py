@@ -289,3 +289,7 @@ def main():
     print()
     print(f"Saved: results/H3_output_{PERIOD}.txt, results/H3_trades_{PERIOD}.csv, "
           f"results/figures/h3_mean_R_by_ratio_{PERIOD}.png")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,38 @@
+H3 volatility (range width) | period: development | sessions: 1742
+H1 rule (09:30-09:59 range, exit 15:59, stop 1R), gross of costs
+ratio = opening range width / mean width of previous 20 sessions; narrow if ratio < 1
+
+COUNTS
+  warm-up sessions excluded : 20 (20 trades removed)
+  sessions used             : 1722 (narrow 997, wide 725)
+  trades used               : 1714 (narrow 996, wide 718)
+  sessions with no trade    : 8 (of which skipped, both edges on one bar, over the whole period: 1)
+
+BY GROUP (descriptive)
+        trades  mean_R     se  mean_ticks  win_rate_pct  mean_width_pts
+narrow     996  0.0750 0.0423     22.5261       43.9759         54.3549
+wide       718  0.0221 0.0372      5.5543       46.1003         94.7963
+
+BY RATIO BUCKET (descriptive, not the verdict)
+              trades  mean_R     se  mean_ticks  win_rate_pct  mean_width_pts
+ratio bucket                                                                 
+< 0.7            377  0.0832 0.0811     11.7215       40.0531         42.1737
+0.7-0.9          444  0.0595 0.0553     22.8626       45.9459         57.0721
+0.9-1.1          332  0.0222 0.0606     20.5723       44.5783         71.3336
+1.1-1.4          283  0.0659 0.0627     23.8304       45.2297         91.4965
+>= 1.4           278  0.0244 0.0552     -6.1871       49.6403        112.8975
+
+PRIMARY TEST: mean gross R per trade, narrow minus wide (two-sample, Welch)
+   narrow mean R       : +0.0750  (996 trades)
+   wide mean R         : +0.0221  (718 trades)
+   difference          : +0.0529 R per trade
+   standard error      : 0.0563
+   t-statistic         : +0.94 (threshold 2)
+   95% interval        : -0.0575 to +0.1633 R per trade
+   MDE (80% power)     : 0.1578 R per trade
+
+VERDICT: INCONCLUSIVE: the difference is above 0R but t is below the threshold.
+  A true difference above +0.1633 R per trade is unlikely given this data.
+  Note: the difference is below the MDE (0.1578), so this test is underpowered for differences that small.
+
+Reading rule: SUPPORTED means looked better in this sample, never confirmed.
