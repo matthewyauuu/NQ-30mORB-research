@@ -11,6 +11,7 @@ Use:
 import math
 from statistics import NormalDist
 import pandas as pd
+import numpy as np
 
 
 def win_rate(x):
@@ -86,6 +87,50 @@ def summarise_trades(x):
     }
 
 
+def two_sample_test(a, b, power=0.80, alpha=0.05):
+    """Compare the means of two separate groups (different days, not paired).
+
+    Uses the Welch standard error, which does not assume the two groups have the same spread:
+        se = sqrt(var_a / n_a + var_b / n_b)
+
+    Returns a dictionary with:
+        n_a, n_b    : group sizes
+        mean_a, mean_b
+        diff        : mean_a - mean_b
+        se          : standard error of the differences
+        t_stat      : diff / se
+        ci_low, ci_high   : 95% interval for the true difference (diff +- 1.96 se)
+        mde         : smallest true difference caught with the given power
+    """
+    a = np.asarray(a, dtype=float)
+    # asarray does the same as to_numpy except it accept more than just pandas objects
+    b = np.asarray(b, dtype=float)
+    n_a, n_b = len(a), len(b)
+    if n_a < 2 or n_b < 2:
+        raise ValueError("each group needs at least 2 values")
+
+    mean_a, mean_b = a.mean(), b.mean()
+    diff = mean_a - mean_b
+    se = np.sqrt(a.var(ddof=1) / n_a + b.var(ddof=1) / n_b)
+
+    nd = NormalDist()
+    # z_ci is how many standard errors on either side
+    z_ci = nd.inv_cdf(0.975)
+    # how far above the bar must true edge sit for it to be detected (t >= 2) 80% of the time
+    z_mde = nd.inv_cdf(1 - alpha / 2) + nd.inv_cdf(power)
+
+    return {
+        "n_a": n_a, "n_b": n_b,
+        "mean_a": mean_a, "mean_b": mean_b,
+        "diff": diff,
+        "se": se,
+        "t": diff / se,
+        "ci_low": diff - z_ci * se,
+        "ci_high": diff + z_ci * se,
+        "mde": z_mde * se,
+    }
+
+
 # Self-test
 if __name__ == "__main__":
     def check(name, got, expected, tol=0.01):
@@ -134,3 +179,30 @@ if __name__ == "__main__":
                          min_detectable_effect(noisy4) / min_detectable_effect(noisy), 0.5, tol=0.01))
 
     print(f"\n{sum(results)} of {len(results)} checks passed")
+
+    def check2(name, got, expected, tol=1e-3):
+        ok = abs(got - expected) <= tol
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name}: got {got:.4f}, expected {expected:.4f}")
+        return ok
+
+
+    print("two_sample_test self-tests")
+    # Hand example: a = 1,2,3,4 (mean 2.5, var 1.6667); b = 0,0,1,1 (mean 0.5, var 0.3333)
+    # se = sqrt(1.6667/4 + 0.3333/4) = sqrt(0.5) = 0.7071, t = 2 / 0.7071 = 2.8284
+    r = two_sample_test([1, 2, 3, 4], [0, 0, 1, 1])
+    results2 = [
+        check2("difference", r["diff"], 2.0),
+        check2("standard error", r["se"], 0.7071),
+        check2("t", r["t"], 2.8284),
+        check2("95% interval low", r["ci_low"], 2.0 - 1.96 * 0.7071, tol=2e-3),
+        check2("95% interval high", r["ci_high"], 2.0 + 1.96 * 0.7071, tol=2e-3),
+        check2("MDE is about 2.8 x se", r["mde"], 2.8 * 0.7071, tol=5e-3),
+    ]
+    # Swapping the groups flips the sign of the difference and t
+    r_swap = two_sample_test([0, 0, 1, 1], [1, 2, 3, 4])
+    results2.append(check2("swapped groups give -t", r_swap["t"], -2.8284))
+    # Groups of different sizes: a = 2,4,6 (mean 4, var 4); b = 1,1,1,1,1,3 (mean 1.3333, var 0.6667)
+    # se = sqrt(4/3 + 0.6667/6) = sqrt(1.4444) = 1.2019, t = 2.6667 / 1.2019 = 2.2188
+    r_uneven = two_sample_test([2, 4, 6], [1, 1, 1, 1, 1, 3])
+    results2.append(check2("uneven sizes: t", r_uneven["t"], 2.2188))
+    print(f"  {sum(results2)} of {len(results2)} passed")
