@@ -11,7 +11,7 @@ Each row links to the hypothesis file (written before testing) and, once run, to
 |---|---|---|---|
 | [H1: baseline ORB](hypotheses/H1_baseline_orb.md) | Does a 30-minute opening range breakout on NQ have a positive gross edge? | Development done; holdout not yet run | Not falsified, not significant (t = 1.75). [Results](results/H1_baseline_orb.md) |
 | [H2: random-anchor control](hypotheses/H2_random_anchor.md) | Is the 09:30 opening range better than the same ORB built at other times of day? | Development done; falsified | 09:30 not better than the other 14 anchors: mean difference −0.0065R/day, t = −0.28, ranks 11 of 15. An advantage above about 0.04R/day is ruled out. [Results](results/H2_random_anchor.md) |
-| H3: volatility (past data only) | To be pre-registered | Not started | |
+| [H3: volatility (range width)](hypotheses/H3_volatility_range_width.md) | Does the 09:30 ORB do better when the opening range is narrow compared with the previous 20 sessions? | Pre-registered, not yet run | |
 
 Each row links to the hypothesis file (written before testing) and, once run, to the results file (written after).
 The holdout is run only for hypotheses that survive the development test, and is looked at once for all of them together.
