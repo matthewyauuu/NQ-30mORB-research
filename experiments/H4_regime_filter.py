@@ -227,3 +227,7 @@ def main():
     post.assign(kept=with_regime).to_csv(OUT_DIR / f"H4_trades_{PERIOD}.csv", index=False)
     print()
     print(f"Saved: results/H4_output_{PERIOD}.txt, results/H4_trades_{PERIOD}.csv")
+
+
+if __name__ == "__main__":
+    main()

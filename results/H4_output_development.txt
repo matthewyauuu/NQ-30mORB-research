@@ -1,0 +1,42 @@
+H4 regime filter (200-day EMA) | period: development | sessions: 1742
+H1 rule, keep only trades in the direction of the regime, gross of costs
+
+COUNTS
+   warm up sessions excluded : 200
+   sessions used             : 1542 (up 1208, down 334)
+   H1 trades after warm-up   : 1534
+   kept (with regime)        : 818
+   removed (against regime)  : 716
+   removed (equal to EMA)    : 0
+
+PRIMARY TEST: mean gross ticks per H4 trade (decides the verdict)
+   trades              : 818
+   mean gross ticks    : +16.58   (mean gross R +0.0484, reported, does not decide)
+   standard error      : 12.70 ticks
+   t-statistic         : +1.31 (threshold 2)
+   95% interval        : -8.30 to +41.47 ticks
+   MDE (80% power)     : 35.57 ticks
+
+VERDICT: INCONCLUSIVE: mean is at or above 2 ticks but t is below the threshold.
+  A true mean above +41.47 ticks per trade is unlikely given this data.
+  Note: the mean is below the MDE (35.57 ticks), so this test is underpowered for effects that small.
+
+SECONDARY: with regime minus against regime
+   in R    : with +0.0484, against +0.0623, difference -0.0139 R, t -0.23, 95% interval -0.1329 to +0.1050, MDE 0.1700
+   in ticks: with +16.5819, against +18.1117, difference -1.5298 ticks, t -0.08, 95% interval -40.1400 to +37.0803, MDE 55.1896
+   The filter itself does not add anything in R: with-regime trades did not beat against-regime trades.
+
+DIRECTION x REGIME
+                  trades  mean_ticks  mean_R  win_rate_pct
+direction regime                                          
+long      down       171     41.8713  0.0769       48.5380
+          up         656     14.9970  0.0529       48.6280
+short     down       162     23.0000  0.0303       44.4444
+          up         545     10.6569  0.0578       41.1009
+
+H4 vs H1 over the same post-warm-up sessions (descriptive)
+                 trades  mean_ticks  mean_R  win_rate_pct
+H1 (all trades)    1534     17.2960  0.0549       45.5020
+H4 (kept)           818     16.5819  0.0484       47.7995
+
+Reading rule: SUPPORTED means looked profitable before costs in this sample, never confirmed.
