@@ -49,7 +49,9 @@ Per trade, in NQ ticks and in R: mean, median, standard deviation, win rate, t-s
 Breakdowns by direction, weekday and month are descriptive only and will not be used to choose a better version of the rule.
 
 # Falsification condition
-H1 is falsified if the mean gross profit per trade is below 2 ticks.
+Step 1 (development): H1 is falsified if the mean gross profit per trade is below 2 ticks.
+
+Step 2 (holdout, only if Step 1 does not falsify H1): run once, unchanged, on the holdout. H1 is confirmed only if the holdout mean gross profit is also at least 2 ticks per trade. If not, H1 is reported as not confirmed.
 
 Reading the result:
 - t ≥ 2 (determined from alpha of 5%) and mean ≥ 2 ticks → evidence of an edge (check costs, and whether one month dominates).
