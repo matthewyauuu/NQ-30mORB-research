@@ -66,7 +66,7 @@ Two-sample (Welch) test using `two_sample_test` from `src/stats.py`: difference,
 
 - Counts: warm-up sessions, sessions and trades in each group, no-trade and skipped days.
 - Trades, mean gross R, mean gross ticks and win rate per group.
-- Mean gross R by vol_ratio bucket (fixed: below 0.7, 0.7 to 0.9, 0.9 to 1.1, 1.1 to 1.4, 1.4 and above), with a chart.
+- Mean gross R by vol_ratio bucket (fixed: below 0.7, 0.7 to 1.0, 1.0 to 1.4, 1.4 and above), with a chart.
 - **Overlap with H3:** the correlation between vol_ratio and H3's width ratio, and a 2×2 table (high/low volume × narrow/wide range) with trades, mean R and mean ticks. High-volume days are likely to be wide-range days, so this shows whether H5 is a separate effect or a re-test of H3.
 
 ## Sanity checks before printing results
