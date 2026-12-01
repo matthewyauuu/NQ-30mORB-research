@@ -17,7 +17,7 @@ Each row links to the hypothesis file (written before testing) and, once run, to
 | [H4: regime filter](hypotheses/H4_regime_filter.md) | Does the 09:30 ORB have an edge when it only trades in the direction of the 200-day EMA? | Development done; inconclusive               | Filtered trades: +16.6 ticks per trade, t = 1.31. The filter added nothing over H1 (with minus against = −0.014R, t = −0.23). [Results](results/H4_regime_filter.md)                         |
 | [H5: relative volume](hypotheses/H5_relative_volume.md) | Does the 09:30 ORB do better when opening-range volume is high compared with the previous 20 sessions? | Development done; falsified                  | High minus low = −0.094R per trade, t = −1.63. Interval −0.207 to +0.019R, so an advantage as large as the MDE is ruled out. [Results](results/H5_relative_volume.md)                        |
 
-No hypothesis has been supported on the development data. The holdout period (from 2023-11-27) has not been used. Under the pre-registered rules, H1 is the only hypothesis not falsified, so it is the only one sent to the holdout (H2 and H5 are falsified; H3 and H4 would go only if supported). The holdout will be run once, under a plan committed beforehand.
+No hypothesis has been supported on the development data.
 
 Each row links to the hypothesis file (written before testing) and, once run, to the results file (written after).
 The holdout is run only for hypotheses that survive the development test, and is looked at once for all of them together.
