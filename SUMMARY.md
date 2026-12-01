@@ -23,14 +23,14 @@ any run. The git history is the record that this was followed.
 
 ## Results
 
-| | Hypothesis | Data | Verdict | Details |
-|---|---|---|---|---|
-| H1 | Baseline 30-minute ORB, 1R stop, exit at close, has a positive gross edge | Development | Not falsified (+15.12 ticks/trade, t = 1.75) | `results/H1_baseline_orb.md` |
+| | Hypothesis | Data | Verdict                                                              | Details |
+|---|---|---|----------------------------------------------------------------------|---|
+| H1 | Baseline 30-minute ORB, 1R stop, exit at close, has a positive gross edge | Development | Not falsified (+15.12 ticks/trade, t = 1.75)                         | `results/H1_baseline_orb.md` |
 | H1 | Same strategy, unchanged, on the holdout | Holdout | Consistent with an edge, not confirmed (+33.52 ticks/trade, t = 1.35) | `results/H1_holdout.md` |
-| H2 | The 09:30 opening range beats ranges anchored at other times (09:45-13:00) | Development | Falsified (t = -0.28) | `results/H2_random_anchor.md` |
-| H3 | Narrow opening ranges (vs the previous 20 days) do better than wide ones | Development | Inconclusive [FILL: headline numbers] | `results/H3_volatility_range_width.md` |
-| H4 | Trading only with the 200-day EMA trend improves H1 | Development | Inconclusive [FILL: headline numbers] | `results/H4_regime_filter.md` |
-| H5 | High opening volume (vs the previous 20 days) does better than low | Development | Falsified [FILL: headline numbers] | `results/H5_relative_volume.md` |
+| H2 | The 09:30 opening range beats ranges anchored at other times (09:45-13:00) | Development | Falsified (t = -0.28)                                                | `results/H2_random_anchor.md` |
+| H3 | Narrow opening ranges (vs the previous 20 days) do better than wide ones | Development | Inconclusive (t = 0.94)                                              | `results/H3_volatility_range_width.md` |
+| H4 | Trading only with the 200-day EMA trend improves H1 | Development | Inconclusive (t = 1.31)                                              | `results/H4_regime_filter.md` |
+| H5 | High opening volume (vs the previous 20 days) does better than low | Development | Falsified (t = -1.63)                                                | `results/H5_relative_volume.md` |
 
 H1 used a two-step rule: falsified in development if the mean was under 2 ticks per trade, then
 confirmed only if the holdout mean was also at least 2 ticks. H3-H5 used a supported-only rule:
