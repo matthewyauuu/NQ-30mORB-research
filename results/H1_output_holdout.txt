@@ -1,0 +1,97 @@
+
+========================================================================
+H1 BASELINE: 30-MINUTE ORB ON NQ, 1R STOP, EXIT AT CLOSE   [period: holdout]
+========================================================================
+Trading days: 746   Trades: 742   No trade: 4   Skipped (both sides on one bar): 0
+Checks passed.
+Long: 392   Short: 350
+Exits: {'close': 470, 'stop': 272}
+Median opening range width: 126.50 points (506 ticks)
+
+ --- GROSS (before costs) ---
+Win rate: 47.4%
+Mean per trade: +33.52 ticks
+Median per trade: -41.50 ticks
+Std dev per trade: 676.75 ticks
+t-statistic: 1.35
+Profit factor: 1.15
+Max drawdown (1 contract): $-80,135
+Minimum detectable effect (80% power, 5% two-sided): 69.6 ticks per trade
+
+ --- NET (after costs), 1 contract ---
+Commission per round trip: $0.00
+ Slippage ticks   Cost $  Mean ticks      t     PF     Total $   Max DD $
+              0     0.00      +33.52   1.35   1.15    +124,370    -80,135
+              1     5.00      +32.52   1.31   1.15    +120,660    -80,685
+              2    10.00      +31.52   1.27   1.14    +116,950    -81,245
+              4    20.00      +29.52   1.19   1.13    +109,530    -82,365
+
+--- BREAKDOWNS: gross ticks per trade (descriptive only) ---
+           count  mean      sum
+direction                      
+long         392  25.5   9986.0
+short        350  42.5  14888.0
+
+           count  mean      sum
+weekday                        
+Monday       141   8.5   1199.0
+Tuesday      156   4.0    619.0
+Wednesday    150   5.3    793.0
+Thursday     147  63.6   9345.0
+Friday       148  87.3  12918.0
+
+         count   mean     sum
+month                        
+2023-11      4   97.5   390.0
+2023-12     20   65.4  1309.0
+2024-01     21  -19.9  -417.0
+2024-02     20  -74.6 -1493.0
+2024-03     20   -0.4    -7.0
+2024-04     22  227.1  4997.0
+2024-05     22   10.7   235.0
+2024-06     19   21.7   413.0
+2024-07     21  120.4  2528.0
+2024-08     22  283.2  6230.0
+2024-09     20  -81.1 -1622.0
+2024-10     23   34.2   786.0
+2024-11     19    6.9   132.0
+2024-12     20  104.4  2089.0
+2025-01     20  -48.8  -976.0
+2025-02     19  264.9  5033.0
+2025-03     21   86.3  1812.0
+2025-04     21  372.1  7815.0
+2025-05     21  -68.1 -1430.0
+2025-06     20 -162.9 -3258.0
+2025-07     21  -32.1  -674.0
+2025-08     21   53.3  1119.0
+2025-09     21  -11.5  -242.0
+2025-10     23  219.1  5040.0
+2025-11     18 -101.1 -1819.0
+2025-12     21  -27.0  -566.0
+2026-01     20   28.0   561.0
+2026-02     19  199.9  3799.0
+2026-03     22   45.3   996.0
+2026-04     21   83.3  1750.0
+2026-05     20 -102.4 -2049.0
+2026-06     19 -102.3 -1943.0
+2026-07     22 -400.7 -8816.0
+2026-08     20  -18.4  -368.0
+2026-09     21   -5.3  -112.0
+2026-10     22   89.8  1975.0
+2026-11     16  103.6  1657.0
+
+      count  mean      sum
+year                      
+2023     24  70.8   1699.0
+2024    249  55.7  13871.0
+2025    247  48.0  11854.0
+2026    222 -11.5  -2550.0
+
+Best month's share of total gross profit: 31%
+Best year's share of total gross profit: 56%  <-- one year supplies over half the profit
+Months with positive gross profit: 21 of 37
+Years with positive gross profit: 3 of 4
+
+--- VERDICT (as pre-registered in hypotheses/H1_baseline_orb.md) ---
+Holdout mean gross edge +33.52 ticks >= 2.0 ticks -> H1 CONFIRMED
+Reading: Not significant, and the MDE (69.6 ticks) is larger than an edge worth trading (5 ticks): UNDERPOWERED. A real edge smaller than 69.6 ticks could be hidden in the noise.

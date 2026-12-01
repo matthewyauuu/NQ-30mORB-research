@@ -20,7 +20,7 @@ from src.data import ROOT, load_data
 from src.orb import POINT_VALUE, TICK_SIZE, run_orb
 from src.stats import max_drawdown, min_detectable_effect, profit_factor, t_stat, win_rate
 
-PERIOD = "development"
+PERIOD = "holdout"
 
 FALSIFY_BELOW_TICKS = 2.0
 T_THRESHOLD = 2.0
