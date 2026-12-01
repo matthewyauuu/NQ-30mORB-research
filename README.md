@@ -46,7 +46,7 @@ Hypothesis files are never edited after testing. Any change is added as a dated 
 
 
 # Data
-Not included in this repository. The market data is licensed from a commercial vendor and cannot be redistributed.
+Price data is not included in this repository. The market data is licensed from a commercial vendor and cannot be redistributed.
 
 - Instrument: NQ (E-mini Nasdaq-100 futures), continuous contract
 - Bar size: 1 minute, OHLCV plus number of trades
@@ -60,7 +60,11 @@ Cleaning (in src/data.py):
 - No duplicate timestamps or impossible bars (high below low) were found
 - The largest bar-to-bar price jumps all occur at the 18:00 session reopen, never inside regular hours, so they cannot affect trades that open and close within one session.
 
-To run the code, place the CSV in data/ with the file name set in src/data.py
+To repoduce the results you need NQ (Nasdaq-100 futures) 1-minute OHLCV bars covering 2016-11-27 to 2026-11-24, from any data vendor.
+
+1. Save the file as 'data/NASDAQ100_futures_1m_2016-11-27_2026-11-27.csv' (the 'data/' folder is git-ignored.)
+2. File needs the columns [date, open, high, low, close, volume]
+3. Run the scripts as described with your data.
 
 
 # Limitations
