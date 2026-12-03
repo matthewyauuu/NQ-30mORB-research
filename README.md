@@ -20,7 +20,7 @@ Each row links to the hypothesis file (written before testing) and, once run, to
 No hypothesis has been supported on the development data.
 
 Each row links to the hypothesis file (written before testing) and, once run, to the results file (written after).
-The holdout is run only for hypotheses that survive the development test, and is looked at once for all of them together.
+The holdout is run only for hypotheses that survive the development test (documented in its hypothesis), and is looked at once for all of them together.
 
 
 # Method

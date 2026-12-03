@@ -86,4 +86,4 @@ Within both narrow and wide days, high-volume trades did worse than low-volume t
 
 - No further volume variants or low-volume follow-ups on the development data.
 - H5 is falsified, so it does not go to the holdout.
-- H1 is the only hypothesis not falsified, so under the pre-registered rules it is the only one sent to the holdout (not as "supported").
+- H1 is the only hypothesis that met its holdout condition: H1 goes to the holdout if not falsified, while H2–H5 go only if supported, and none was.

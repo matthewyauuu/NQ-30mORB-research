@@ -73,4 +73,4 @@ The regime was "up" on most days (a rising market), so the kept trades are mostl
 ## Next steps
 
 - H4 is not supported, so by its pre-registration it does not go to the holdout.
-- H1 is the only hypothesis not falsified, so under the pre-registered rules it is the only one sent to the holdout (not as "supported": its development result is not significant).
+- H1 is the only hypothesis that met its holdout condition: H1 goes to the holdout if not falsified, while H2–H5 go only if supported, and none was.
