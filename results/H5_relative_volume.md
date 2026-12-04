@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Pre-registration | [hypotheses/H5_relative_volume.md](../hypotheses/H5_relative_volume.md) (including Amendment 1) |
+| Pre-registration | [hypotheses/H5_relative_volume.md](../hypotheses/H5_relative_volume.md) |
 | Script | `experiments/h5_relative_volume.py` |
 | Run date | 2026-11-29 (single run) |
 | Period | Development only, 2016-11-28 to 2023-11-22, 1,742 sessions (20 warm-up excluded) |
